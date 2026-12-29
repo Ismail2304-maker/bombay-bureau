@@ -7,6 +7,7 @@ import { client } from "@/lib/sanity";
 import imageUrlBuilder from "@sanity/image-url";
 import Link from "next/link";
 import Image from "next/image";
+import { getYouTubeId } from "@/lib/youtube";
 import { PortableText } from "@portabletext/react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -33,6 +34,7 @@ const getArticle = cache(async (slug: string) => {
       excerpt,
       "fallbackExcerpt": pt::text(body)[0..240],
       contentType,
+      videoUrl,
       reportingType,
       mainImage,
       body,
@@ -422,7 +424,20 @@ export default async function ArticlePage(
           <SaveArticleButton slug={slug} title={post.title} />
         </div>
 
-        {hasImageAsset(post.mainImage) && (
+        {getYouTubeId(post.videoUrl) && (
+          <div className="relative mx-auto mb-12 md:mb-14 w-full max-w-[360px] aspect-[9/16] overflow-hidden rounded-lg bg-gray-900">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${getYouTubeId(post.videoUrl)}?playsinline=1&rel=0`}
+              title={post.title}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="absolute inset-0 w-full h-full border-0"
+            />
+          </div>
+        )}
+
+        {!getYouTubeId(post.videoUrl) && hasImageAsset(post.mainImage) && (
           <figure className="mb-12 md:mb-14">
             <Image
               src={urlFor(post.mainImage).width(1800).url()}

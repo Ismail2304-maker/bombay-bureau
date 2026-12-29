@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { getYouTubeId } from "@/lib/youtube";
 
 type VideoItem = {
   title: string;
@@ -37,7 +38,18 @@ export default function VideoSection({ videos }: Props) {
   };
 
  
-  const playVideo = async (key: string) => {
+  const playVideo = async (key: string, isYouTube: boolean) => {
+    // Stop any uploaded video that is already playing.
+    Object.entries(videoRefs.current).forEach(([otherKey, element]) => {
+      if (otherKey !== key) element?.pause();
+    });
+
+    // YouTube's own player starts by itself once it appears.
+    if (isYouTube) {
+      setPlaying(key);
+      return;
+    }
+
     const video = videoRefs.current[key];
 
     if (!video) return;
@@ -107,6 +119,7 @@ export default function VideoSection({ videos }: Props) {
             const key =
               video.slug?.current ||
               `${video.title}-${index}`;
+            const youTubeId = getYouTubeId(video.videoUrl);
 
             return (
               <article
@@ -119,27 +132,46 @@ export default function VideoSection({ videos }: Props) {
 
                   {video.videoUrl ? (
                     <>
-                      <video
-                        ref={(element) => {
-                          videoRefs.current[key] = element;
-                        }}
-                        src={video.videoUrl}
-                        playsInline
-                        preload="metadata"
-                        poster={video.posterUrl || undefined}
-                        controls={playing === key}
-                        className="absolute inset-0 w-full h-full object-cover"
-                        onPause={() => {
-                          if (playing === key) {
-                            setPlaying(null);
-                          }
-                        }}
-                        onEnded={() => {
-                          if (playing === key) {
-                            setPlaying(null);
-                          }
-                        }}
-                      />
+                      {youTubeId && playing === key ? (
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${youTubeId}?autoplay=1&playsinline=1&rel=0`}
+                          title={video.title}
+                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          className="absolute inset-0 w-full h-full border-0"
+                        />
+                      ) : youTubeId ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={video.posterUrl || `https://i.ytimg.com/vi/${youTubeId}/hqdefault.jpg`}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      ) : (
+                        <video
+                          ref={(element) => {
+                            videoRefs.current[key] = element;
+                          }}
+                          src={video.videoUrl}
+                          playsInline
+                          preload="metadata"
+                          poster={video.posterUrl || undefined}
+                          controls={playing === key}
+                          className="absolute inset-0 w-full h-full object-cover"
+                          onPause={() => {
+                            if (playing === key) {
+                              setPlaying(null);
+                            }
+                          }}
+                          onEnded={() => {
+                            if (playing === key) {
+                              setPlaying(null);
+                            }
+                          }}
+                        />
+                      )}
 
                       {/* DARK GRADIENT */}
                       {playing !== key && (
@@ -159,7 +191,7 @@ export default function VideoSection({ videos }: Props) {
                       {playing !== key && (
                         <button
                           type="button"
-                          onClick={() => playVideo(key)}
+                          onClick={() => playVideo(key, Boolean(youTubeId))}
                           aria-label={`Play ${video.title}`}
                           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full border-2 border-white bg-black/20 backdrop-blur-sm flex items-center justify-center text-white transition-transform duration-200 hover:scale-110"
                         >
