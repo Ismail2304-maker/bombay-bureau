@@ -40,7 +40,6 @@ const getArticle = cache(async (slug: string) => {
       firstPublishedAt,
       lastPublishedAt,
       publicationChangeType,
-      publicationHistory[]{publishedAt,type,note},
       updateNote,
       correctionNote,
       sources[]{label,url},
@@ -469,31 +468,6 @@ export default async function ArticlePage(
             }}
           />
         </div>
-
-        {post.publicationHistory?.length > 1 && (
-          <section className="mt-16 pt-8 border-t border-gray-800">
-            <h2 className="text-xs uppercase tracking-[0.2em] text-gray-500 mb-5">Publication history</h2>
-            <ol className="space-y-5">
-              {[...post.publicationHistory].reverse().map((event: any, index: number) => {
-                const label =
-                  event.type === "correction"
-                    ? "Correction"
-                    : event.type === "update"
-                      ? "Update"
-                      : "Initial publication";
-                return (
-                  <li key={event._key || `${event.publishedAt}-${index}`} className="border-l border-gray-700 pl-4">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-gray-500">
-                      <span>{label}</span>
-                      {event.publishedAt && <time dateTime={event.publishedAt}>{formatArticleDate(event.publishedAt)} at {formatArticleTime(event.publishedAt)} IST</time>}
-                    </div>
-                    {event.note && <p className="mt-2 text-sm leading-relaxed text-gray-400">{event.note}</p>}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        )}
 
         {post.sources?.length > 0 && (
           <section className="mt-16 pt-8 border-t border-gray-800">
