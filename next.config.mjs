@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ["cdn.sanity.io"],
+    // Sanity resizes the photos, not Vercel. See the file below for why.
+    loader: "custom",
+    loaderFile: "./lib/sanity-image-loader.ts",
   },
 };
 
